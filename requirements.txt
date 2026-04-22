@@ -1,0 +1,6 @@
+# Python deps for nvblox-pipeline-toolkit tools.
+# ROS 2 Humble's rclpy, sensor_msgs_py, tf2_ros are NOT installed here —
+# use your existing ROS 2 setup.
+
+numpy>=1.24
+pyyaml>=6.0

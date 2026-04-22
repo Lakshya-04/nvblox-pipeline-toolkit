@@ -1,0 +1,45 @@
+# LiDAR → Structured Depth converter parameters.
+# See docs/03_depth_pipeline.md for rationale.
+
+/**:
+  ros__parameters:
+    # ── Inputs: list of LiDAR point cloud topics ─────────────────────────
+    # Use multiple for multi-LiDAR setups. Per-sensor ready tracking
+    # ensures nvblox only gets a frame when ALL sensors have contributed.
+    input_topics:
+      - "/lidar_front/points"
+      # - "/lidar_rear/points"
+      # - "/lidar_arm/points"
+
+    # ── Output ───────────────────────────────────────────────────────────
+    # Publishes <output_topic>/image and <output_topic>/camera_info
+    output_topic: "/structured_depth"
+    output_frame: "odom"
+
+    # ── Virtual pinhole camera ───────────────────────────────────────────
+    # FOV and resolution define how point clouds are binned into the depth image.
+    image_width: 1024
+    image_height: 64
+    h_fov_deg: 360.0     # full panorama
+    v_fov_deg: 30.0      # vertical FOV centered on horizon
+
+    # ── Range / elevation filters ────────────────────────────────────────
+    min_range_m: 0.1
+    max_range_m: 10.0
+
+    # Elevation cutoffs (m above output_frame origin).
+    # Use to exclude floor (min) and ceiling (max) if desired.
+    min_elevation_m: -0.5
+    max_elevation_m: 3.0
+
+    # ── Body mask ────────────────────────────────────────────────────────
+    # Exclude points inside a box (robot body reflection). In output_frame
+    # coordinates. Format: [cx, cy, cz, sx, sy, sz] — center + full-extent sizes.
+    # Empty list disables the mask.
+    body_mask: []
+    # Example: a 0.6m x 0.6m x 1.0m box centered at (0, 0, 0.5):
+    # body_mask: [0.0, 0.0, 0.5, 0.6, 0.6, 1.0]
+
+    # ── QoS ──────────────────────────────────────────────────────────────
+    # LiDAR drivers usually publish BEST_EFFORT. Match to avoid silent drops.
+    input_qos_best_effort: true
