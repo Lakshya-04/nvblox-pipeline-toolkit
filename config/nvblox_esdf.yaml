@@ -1,0 +1,65 @@
+# nvblox ESDF configuration — annotated for production deployments.
+#
+# Version-sensitive: some parameter names changed between nvblox releases.
+# Check your installed nvblox version's parameter list and adapt.
+
+/**:
+  ros__parameters:
+    # ── Frame configuration ──────────────────────────────────────────────
+    global_frame: "odom"         # where voxels are stored
+    pose_frame: "base_link"       # robot base (for sensor placement)
+
+    # Incoming topics your nvblox node subscribes to — remap in launch.
+    # See launch/perception_esdf.launch.py for wiring.
+
+    # ── Voxel resolution ─────────────────────────────────────────────────
+    # Smaller voxels = finer detail, more GPU memory, slower ESDF compute.
+    # 5 cm is a good general-purpose default for mobile manipulators.
+    # Cut to 2-3 cm if planning tight maneuvers; bump to 8-10 cm for
+    # large-area coverage only.
+    voxel_size: 0.05
+
+    # ── Integration distance ─────────────────────────────────────────────
+    # Depth beyond this distance is ignored during TSDF integration.
+    # Longer = more memory, more outliers/noise from distant obstacles.
+    max_tsdf_update_distance_m: 5.0
+    max_integration_distance_m: 5.0
+
+    # ── ESDF compute rate ────────────────────────────────────────────────
+    # ESDF is computed from TSDF periodically. Higher rate = fresher data
+    # for planners, more GPU cost. Match to your planning rate (~10 Hz is fine).
+    esdf_rate_hz: 10.0
+
+    # ── ESDF subvolume ──────────────────────────────────────────────────
+    # Only compute ESDF over a subvolume around the robot (saves GPU).
+    # Set to match your planning workspace.
+    esdf_slice_min_height: 0.0   # m above global_frame origin
+    esdf_slice_max_height: 2.5   # m above global_frame origin
+    # Other versions: use esdf_3d_origin_* and esdf_3d_size_*
+
+    # ── Integrator parameters ────────────────────────────────────────────
+    # TSDF truncation distance (in voxels). 4-6 is typical.
+    tsdf_truncation_distance_vox: 4.0
+
+    # Free-space carving. True = clear space between sensor and surface.
+    # Enable for dynamic environments (obstacles move).
+    free_space_carving: true
+
+    # Weight function for new observations (how quickly new data overrides old).
+    # Higher = faster update but noisier.
+    max_weight: 10000.0
+
+    # ── Decay ────────────────────────────────────────────────────────────
+    # Voxels lose confidence over time if unobserved. Set cautiously —
+    # see docs/06_map_persistence.md for why explicit clearing is better.
+    decay_tsdf_factor: 0.9       # 1.0 = no decay; 0.0 = full decay per cycle
+    decay_integration_distance_m: -1.0   # -1 = disable distance-based decay
+
+    # ── Debug / visualization ────────────────────────────────────────────
+    # Publish mesh + occupancy pointcloud for RViz. Costs some bandwidth.
+    publish_mesh: true
+    publish_esdf: true
+    publish_occupancy: false  # can be heavy; disable in production
+
+    # Publish rate for visualization topics (Hz)
+    publish_rate_hz: 10.0

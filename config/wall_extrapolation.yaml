@@ -1,0 +1,43 @@
+# Wall extrapolation parameters.
+# See docs/09_wall_extrapolation.md for rationale and tuning guidance.
+
+/**:
+  ros__parameters:
+    # Toggle — set to false to disable extrapolation (passthrough only).
+    # Can be changed at runtime via:
+    #   ros2 param set /wall_extrapolation_node enable_wall_extrude false
+    enable_wall_extrude: true
+
+    # Topic wiring — adapt to your sensor setup
+    input_topic: "/nav_lidar/points"
+    output_topic: "/nav_lidar/points_extrapolated"
+    output_frame: "odom"
+    input_qos_best_effort: true
+
+    # ── Wall zone: Z band of valid wall hits ─────────────────────────
+    # Detection range excludes floor and ceiling reflections.
+    wall_detect_min_z_m: 0.15     # above the floor
+    wall_detect_max_z_m: 3.5      # below the ceiling
+
+    # ── Generated column extent ──────────────────────────────────────
+    # Synthetic points will fill floor to ceiling regardless of hit height.
+    wall_column_min_z_m: 0.075
+    wall_column_max_z_m: 2.5
+
+    # ── Grid resolution ──────────────────────────────────────────────
+    # Match nvblox voxel_size so synthetic points land on voxel centers.
+    wall_xy_cell_m: 0.05
+
+    # Z spacing of generated points in each column. Same guidance: match voxel size.
+    wall_extrude_step_m: 0.05
+
+    # Spatial crop — ignore points beyond this half-extent from output frame origin.
+    crop_half_xy_m: 10.0
+
+    # ── Suppression ──────────────────────────────────────────────────
+    # If you have a second sensor observing the same space (e.g. an
+    # arm-mounted LiDAR or depth camera), set its topic here. Synthetic
+    # column points within `suppress_radius_m` of any suppression cloud
+    # point will be skipped, avoiding duplication of real observations.
+    suppression_topic: ""         # e.g. "/arm_lidar/points"
+    suppress_radius_m: 0.1

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.so
+build/
+install/
+log/
+.colcon/
+.vscode/
+.idea/
+*.swp
+*.log
+runs/
+*.pem
+*.key
+.env
